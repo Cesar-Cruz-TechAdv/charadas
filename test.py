@@ -23,14 +23,13 @@ with sync_playwright() as p:
     shot("1-setup"); shot("1-setup-full", True)
     pg.click("#add"); assert pg.locator(".team").count() == 3
     pg.locator(".team input").nth(0).fill("Los <b>Primos</b>")
-    # sin categorías no empieza
-    pg.eval_on_selector_all("#cats input:checked", "l => l.forEach(c => c.click())")
-    pg.click("form .go"); assert pg.is_visible("#err") and pg.is_visible("#setup")
-    pg.locator("#cats input").nth(6).check(); pg.locator("#times input").nth(0).check()
-    pg.click("form .go"); assert pg.inner_text("#who") == "Los <b>Primos</b>"
+    pg.locator("#times input").nth(0).check()
+    choose = lambda c: pg.click(f"#picks button:text-is('{c}')")
+    pg.click("form .go"); assert pg.inner_text("#picker") == "Los <b>Primos</b>" and pg.locator("#picks button").count() == 12
+    shot("2-pick"); choose("Películas"); assert pg.inner_text("#who") == "Los <b>Primos</b>" and "Películas" in pg.inner_text("#round")
     shot("2-ready")
 
-    pg.click("#start"); assert pg.inner_text("#time") == "30"
+    pg.click("#start"); assert pg.inner_text("#time") == "30" and pg.inner_text("#cat") == "Películas"
     tap(); pg.clock.run_for(400); assert pg.inner_text("#flash") == ""       # toque de más tras Empezar
     pg.clock.run_for(300)
     tap(); tap(); assert hits() == "1 bien"; shot("3-flash"); pg.clock.run_for(500)   # doble = correcta
@@ -49,21 +48,38 @@ with sync_playwright() as p:
 
     pg.reload(); assert pg.inner_text("#who") == "Equipo 2"                   # recargar no pierde la partida
     assert pg.inner_text("#score li:first-child b") == "4"
-    pg.click("#finish"); assert pg.inner_text("#win") == "Gana Los <b>Primos</b>"; shot("6-end")
-    pg.click("#again"); assert pg.inner_text("#score li:first-child b") == "0"
-    pg.click("#finish"); assert pg.inner_text("#win").startswith("Empate")
+    # todos juegan la misma categoría y después elige el siguiente equipo
+    def turn():
+        pg.click("#start"); cat = pg.inner_text("#cat"); pg.clock.run_for(31000); return cat
+    assert turn() == "Películas" and pg.inner_text("#next") == "Turno de Equipo 3"; pg.click("#next")
+    assert turn() == "Películas" and pg.inner_text("#next") == "Equipo 2 elige categoría"; pg.click("#next")
+    assert pg.inner_text("#picker") == "Equipo 2" and "Ronda 2" in pg.inner_text("#pround")
+    pg.reload(); assert pg.inner_text("#picker") == "Equipo 2"
+    choose("Animales"); assert pg.inner_text("#who") == "Los <b>Primos</b>"
+    assert turn() == "Animales"; pg.click("#next")
+
+    finish = lambda: pg.click(".finish:visible")
+    finish(); assert pg.inner_text("#win") == "Gana Los <b>Primos</b>"; shot("6-end")
+    pg.click("#back"); assert pg.inner_text("#who") == "Equipo 2"; finish()
+    pg.click("#again"); assert pg.is_visible("#pick")
+    finish(); assert pg.inner_text("#win").startswith("Empate")
     pg.click("#edit"); assert pg.is_visible("#setup")
 
     # ninguna palabra se sale de la pantalla, en vertical ni en horizontal
-    pg.eval_on_selector_all("#cats input:not(:checked)", "l => l.forEach(c => c.click())")
     for w, h in ((320, 560), (780, 360)):
         pg.set_viewport_size({"width": w, "height": h})
-        pg.click("form .go"); pg.click("#start"); pg.clock.run_for(600)
-        for _ in range(60):
-            assert pg.evaluate("() => { const w = document.getElementById('word'), b = document.getElementById('box'); return w.scrollWidth <= b.clientWidth && w.offsetHeight <= b.clientHeight && document.documentElement.scrollWidth <= innerWidth; }"), pg.inner_text("#word")
-            pg.keyboard.press("ArrowRight"); pg.clock.run_for(310)
-            if not pg.is_visible("#play"): break
-        shot(f"7-play-{w}"); pg.clock.run_for(130000); pg.click("#next"); pg.click("#finish"); pg.click("#edit")
+        pg.click("form .go")
+        for cat, n, *_ in dup:                                                # todas las palabras de todas las categorías
+            choose(cat); seen = set()
+            for _ in range(3):
+                pg.click("#start"); pg.clock.run_for(600)
+                for _ in range(14):
+                    seen.add(pg.inner_text("#word"))
+                    assert pg.evaluate("() => { const w = document.getElementById('word'), b = document.getElementById('box'); return w.scrollWidth <= b.clientWidth && w.offsetHeight <= b.clientHeight && document.documentElement.scrollWidth <= innerWidth; }"), pg.inner_text("#word")
+                    pg.keyboard.press("ArrowRight"); pg.clock.run_for(310)
+                seen.add(pg.inner_text("#word")); pg.clock.run_for(31000); pg.click("#next")
+            assert len(seen) == n, (cat, len(seen))                           # 3 equipos, ninguna repetida antes de agotarla
+        finish(); pg.click("#edit")
 
     # giro con el sensor cuando el móvil está bloqueado en vertical
     hold = lambda beta, gamma: (pg.evaluate("([beta, gamma]) => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { beta, gamma }))", [beta, gamma]), pg.clock.run_for(700))
@@ -71,7 +87,7 @@ with sync_playwright() as p:
       return [b.classList.contains('turn') ? b.style.getPropertyValue('--r') : '', b.classList.contains('wide'), Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; }""")
     pg.set_viewport_size({"width": 390, "height": 780})
     hold(0, -90); assert state()[0] == ""                                     # la configuración no se gira
-    pg.click("form .go"); pg.clock.run_for(100)
+    pg.click("form .go"); choose("Transporte"); pg.clock.run_for(500)
     hold(90, 0); assert state()[:2] == ["", False]
     hold(0, -90); assert state() == ["90deg", True, 0, 0, 390, 780]; shot("8-ready-girada")
     hold(0, 90); assert state()[0] == "-90deg"
@@ -86,7 +102,7 @@ with sync_playwright() as p:
     pg.set_viewport_size({"width": 780, "height": 390}); hold(0, -90)
     assert pg.evaluate("screen.orientation.angle") == 90 and state()[:2] == ["", True], state()
     pg.clock.run_for(130000); shot("9-result-horizontal")
-    pg.click("#next"); shot("9-ready-horizontal"); pg.click("#finish"); shot("9-end-horizontal"); pg.click("#edit"); shot("9-setup-horizontal")
+    pg.click("#next"); shot("9-ready-horizontal"); finish(); shot("9-end-horizontal"); pg.click("#again"); shot("9-pick-horizontal"); finish(); pg.click("#edit"); shot("9-setup-horizontal")
     assert not errors, errors
     b.close()
 print("OK")

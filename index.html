@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Charadas</title>
-<meta name="claude:search" content="Juego de charadas (mímica) en español para jugar en grupo con un solo móvil. Se eligen equipos, categorías y tiempo de ronda; doble toque marca la palabra como correcta y un toque la marca como mala. Portada rosa con un mimo ilustrado. También conocido como mímica, dígalo con mímica o caras y gestos.">
+<meta name="claude:search" content="Juego de charadas (mímica) en español para jugar en grupo con un solo móvil. Se eligen equipos y tiempo; en cada ronda un equipo elige la categoría y todos la juegan; doble toque marca la palabra como correcta y un toque la marca como mala. Portada rosa con un mimo ilustrado. También conocido como mímica, dígalo con mímica o caras y gestos.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Passion+One:wght@400;700&display=swap">
 <style>
@@ -42,15 +42,13 @@ legend{padding:0;margin-bottom:12px}
 input:has(+[hidden]){grid-column:span 2}
 .team button{padding:0;background:var(--soft);font-size:22px}
 #add{background:var(--soft);width:100%}
-.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-#times{grid-template-columns:repeat(5,1fr);gap:8px}
+.opts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .opts label{position:relative;display:block;cursor:pointer}
 .opts input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
 .opts span{display:grid;place-items:center;text-align:center;min-height:52px;padding:6px;border-radius:14px;background:var(--soft);font-weight:600;line-height:1.2}
 .opts input:checked+span{background:var(--ink);color:#fff}
 .opts input:focus-visible+span{outline:4px solid #2f6bff;outline-offset:2px}
 .bar{position:sticky;bottom:0;background:#fff;padding:12px 0 max(16px,env(safe-area-inset-bottom))}
-.bar p{margin:0 0 8px;color:var(--red);font-weight:600;text-align:center}
 @media(min-width:900px),(orientation:landscape) and (min-width:560px){.hero h1{font-size:min(10vw,30dvh,120px)}#setup{display:grid;grid-template-columns:1fr 1fr}.hero{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column}.hero svg{margin-top:auto;width:min(100%,70dvh)}form{width:100%;padding:48px 40px 0}}
 </style>
 <main id="setup" hidden>
@@ -78,9 +76,8 @@ input:has(+[hidden]){grid-column:span 2}
   </header>
   <form>
     <fieldset><legend><h2>Equipos</h2></legend><div id="teams"></div><button type="button" id="add">Añadir equipo</button></fieldset>
-    <fieldset><legend><h2>Categorías</h2></legend><div class="opts" id="cats"></div></fieldset>
     <fieldset><legend><h2>Tiempo de ronda</h2></legend><div class="opts" id="times"></div></fieldset>
-    <div class="bar"><p id="err" role="alert" hidden>Elige al menos una categoría.</p><button class="go">Jugar</button></div>
+    <div class="bar"><button class="go">Jugar</button></div>
   </form>
 </main>
 
@@ -104,15 +101,24 @@ input:has(+[hidden]){grid-column:span 2}
 ol,ul{list-style:none;margin:0;padding:0}
 .score li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:2px solid #ffffff59;font-weight:600;font-size:18px}
 .score b{font:700 28px/1 "Passion One",Impact,sans-serif}
-#words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#words,#picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 #words button{width:100%;height:100%;display:flex;gap:10px;align-items:center;text-align:left;background:#0003;color:#fff;line-height:1.2;padding:8px 12px}
+#picks button{background:#fff;color:var(--ink);min-height:56px;line-height:1.2}
 #words [aria-pressed=true]{background:#fff;color:var(--ink)}
 </style>
+<main id="pick" class="full" hidden>
+  <div class="col">
+    <div><p id="pround"></p><h1 class="big" id="picker"></h1></div>
+    <button class="alt finish">Terminar partida</button>
+  </div>
+  <div class="col"><div id="picks"></div></div>
+</main>
+
 <main id="ready" class="full" hidden>
   <div class="col">
     <div><p id="round"></p><h1 class="big" id="who"></h1></div>
     <button class="go" id="start">Empezar</button>
-    <button class="alt" id="finish">Terminar partida</button>
+    <button class="alt finish">Terminar partida</button>
   </div>
   <div class="col">
     <div class="how"><div><b>Doble toque</b>correcta</div><div><b>Un toque</b>mala</div></div>
@@ -156,7 +162,7 @@ ol,ul{list-style:none;margin:0;padding:0}
     <h1 class="big" id="win"></h1>
     <button class="go" id="again">Revancha</button>
     <button class="alt" id="back">Seguir esta partida</button>
-    <button class="alt" id="edit">Cambiar equipos o categorías</button>
+    <button class="alt" id="edit">Cambiar equipos o tiempo</button>
   </div>
   <div class="col"><ol class="score" id="final"></ol></div>
 </main>
@@ -184,7 +190,7 @@ const DOUBLE_MS = 300; // margen entre los dos toques; subir si a alguien le cue
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const KEY = 'charadas';
-let S = { teams: ['Equipo 1', 'Equipo 2'].map(name => ({ name, score: 0 })), cats: Object.keys(WORDS).slice(0, 4), secs: 60, turn: 0, deck: [], on: false };
+let S = { teams: ['Equipo 1', 'Equipo 2'].map(name => ({ name, score: 0 })), secs: 60, turn: 0, cat: null, decks: {}, on: false };
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
@@ -201,6 +207,7 @@ const show = (id, team = 0) => {
   $(id).style.setProperty('--c', COLORS[team]);
   document.body.style.background = id === 'setup' ? '' : COLORS[team]; // tapa las franjas junto a la muesca en horizontal
   scrollTo(0, 0); $(id).scrollTop = 0;
+  if (id !== 'play') { $(id).inert = true; setTimeout(() => $(id).inert = false, id === 'result' ? 800 : 400); } // un toque de más no pulsa nada en la pantalla nueva
   layout();
 };
 
@@ -250,25 +257,27 @@ const drawTeams = () => {
   save();
 };
 $('add').onclick = () => { S.teams.push({ name: `Equipo ${S.teams.length + 1}`, score: 0 }); drawTeams(); };
-const option = (type, name, text, checked, onchange) => el('label', {}, el('input', { type, name, checked, onchange }), el('span', { textContent: text }));
-$('cats').append(...Object.keys(WORDS).map(c => option('checkbox', 'cat', c, S.cats.includes(c), e => {
-  S.cats = e.target.checked ? [...S.cats, c] : S.cats.filter(x => x !== c);
-  $('err').hidden = S.cats.length > 0; save();
-})));
-$('times').append(...TIMES.map(s => option('radio', 'secs', `${s} s`, S.secs === s, () => { S.secs = s; save(); })));
+$('times').append(...TIMES.map(s => el('label', {}, el('input', { type: 'radio', name: 'secs', checked: S.secs === s, onchange: () => { S.secs = s; save(); } }), el('span', { textContent: `${s} s` }))));
 document.querySelector('form').onsubmit = e => {
   e.preventDefault();
-  if (!S.cats.length) return void ($('err').hidden = false);
   S.teams.forEach((t, i) => t.name = t.name.trim() || `Equipo ${i + 1}`);
   newGame();
 };
-const newGame = () => { S.teams.forEach(t => t.score = 0); S.turn = 0; S.deck = []; S.on = true; ready(); };
+const newGame = () => { S.teams.forEach(t => t.score = 0); S.turn = 0; S.cat = null; S.decks = {}; S.on = true; ready(); };
 
 // Turno
+const round = () => Math.floor(S.turn / S.teams.length);
 const current = () => S.turn % S.teams.length;
+const picker = () => round() % S.teams.length; // cada ronda elige un equipo y todos juegan esa categoría
+$('picks').append(...Object.keys(WORDS).map(c => el('button', { textContent: c, onclick: () => { S.cat = c; ready(); } })));
 const ready = () => {
   save(); motion();
-  $('round').textContent = `Ronda ${Math.floor(S.turn / S.teams.length) + 1}, ${S.secs} segundos. Le toca a`;
+  if (!S.cat) {
+    $('pround').textContent = `Ronda ${round() + 1}. Elige categoría`;
+    $('picker').textContent = S.teams[picker()].name;
+    return show('pick', picker());
+  }
+  $('round').textContent = `Ronda ${round() + 1}: ${S.cat}, ${S.secs} segundos. Le toca a`;
   $('who').textContent = S.teams[current()].name;
   scoreboard($('score'), S.teams);
   show('ready', current());
@@ -276,13 +285,10 @@ const ready = () => {
 
 let log, card, end, pending, locked, lastSec;
 const nextWord = () => {
-  if (!S.deck.length) {
-    S.deck = S.cats.flatMap(c => WORDS[c].split('|').map(w => [w, c]));
-    for (let i = S.deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [S.deck[i], S.deck[j]] = [S.deck[j], S.deck[i]]; }
-  }
-  card = S.deck.pop();
-  $('word').textContent = card[0];
-  $('cat').textContent = card[1];
+  const deck = S.decks[S.cat]?.length ? S.decks[S.cat] : S.decks[S.cat] = WORDS[S.cat].split('|');
+  card = deck.splice(Math.floor(Math.random() * deck.length), 1)[0]; // sin repetir hasta agotar la categoría
+  $('word').textContent = card;
+  $('cat').textContent = S.cat;
   $('hits').textContent = `${log.filter(w => w.ok).length} bien`;
   fit();
 };
@@ -313,7 +319,7 @@ const tick = () => {
 };
 const answer = ok => {
   locked = Date.now() + 300; // un doble toque lento no debe contar dos veces
-  log.push({ word: card[0], ok });
+  log.push({ word: card, ok });
   beep(ok ? 880 : 220, .2);
   navigator.vibrate?.(ok ? [40, 40, 40] : 150);
   const f = $('flash');
@@ -336,10 +342,12 @@ addEventListener('keydown', e => {
 const finishTurn = () => {
   clearInterval(ticker); clearTimeout(pending); ticker = 0;
   beep(330, .9); navigator.vibrate?.(600);
-  log.push({ word: card[0], ok: false }); // la última, por si la adivinaron justo al sonar
+  log.push({ word: card, ok: false }); // la última, por si la adivinaron justo al sonar
   const i = current(), team = S.teams[i];
   team.score += log.filter(w => w.ok).length;
-  S.turn++; save();
+  S.turn++;
+  if (!current()) S.cat = null; // ronda completa: elige el siguiente equipo
+  save();
   $('rwho').textContent = team.name;
   const sum = () => { const n = log.filter(w => w.ok).length; $('rsum').textContent = n === 1 ? '1 acierto' : `${n} aciertos`; };
   $('words').replaceChildren(...log.map(w => {
@@ -349,14 +357,13 @@ const finishTurn = () => {
     return el('li', {}, b);
   }));
   sum();
-  $('next').textContent = `Turno de ${S.teams[current()].name}`;
+  $('next').textContent = S.cat ? `Turno de ${S.teams[current()].name}` : `${S.teams[picker()].name} elige categoría`;
   show('result', i);
-  $('result').inert = true; setTimeout(() => $('result').inert = false, 800); // evita que un toque tardío pulse algo aquí
 };
 $('next').onclick = ready;
 
 // Final
-$('finish').onclick = () => {
+for (const f of document.querySelectorAll('.finish')) f.onclick = () => {
   const rank = [...S.teams].sort((a, b) => b.score - a.score), top = rank.filter(t => t.score === rank[0].score);
   $('win').textContent = top.length > 1 ? `Empate: ${top.map(t => t.name).join(' y ')}` : `Gana ${top[0].name}`;
   scoreboard($('final'), rank);
