@@ -64,6 +64,29 @@ with sync_playwright() as p:
             pg.keyboard.press("ArrowRight"); pg.clock.run_for(310)
             if not pg.is_visible("#play"): break
         shot(f"7-play-{w}"); pg.clock.run_for(130000); pg.click("#next"); pg.click("#finish"); pg.click("#edit")
+
+    # giro con el sensor cuando el móvil está bloqueado en vertical
+    hold = lambda beta, gamma: (pg.evaluate("([beta, gamma]) => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { beta, gamma }))", [beta, gamma]), pg.clock.run_for(700))
+    state = lambda: pg.evaluate("""() => { const r = document.querySelector('main:not([hidden])').getBoundingClientRect(), b = document.body;
+      return [b.classList.contains('turn') ? b.style.getPropertyValue('--r') : '', b.classList.contains('wide'), Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; }""")
+    pg.set_viewport_size({"width": 390, "height": 780})
+    hold(0, -90); assert state()[0] == ""                                     # la configuración no se gira
+    pg.click("form .go"); pg.clock.run_for(100)
+    hold(90, 0); assert state()[:2] == ["", False]
+    hold(0, -90); assert state() == ["90deg", True, 0, 0, 390, 780]; shot("8-ready-girada")
+    hold(0, 90); assert state()[0] == "-90deg"
+    hold(5, 5); assert state()[0] == "-90deg"                                 # plano sobre la mesa: no cambia
+    hold(-90, 0); assert state()[0] == "-90deg"                               # boca abajo: no cambia
+    pg.click("#start"); pg.clock.run_for(600); assert state() == ["-90deg", True, 0, 0, 390, 780]
+    tap(); tap(); assert hits() == "1 bien"; pg.clock.run_for(500)
+    for _ in range(40):
+        assert pg.evaluate("() => { const w = document.getElementById('word'), b = document.getElementById('box'); return w.scrollWidth <= b.clientWidth && w.offsetHeight <= b.clientHeight; }"), pg.inner_text("#word")
+        pg.keyboard.press("ArrowRight"); pg.clock.run_for(310)
+    # si el navegador sí gira, no se gira dos veces
+    pg.set_viewport_size({"width": 780, "height": 390}); hold(0, -90)
+    assert pg.evaluate("screen.orientation.angle") == 90 and state()[:2] == ["", True], state()
+    pg.clock.run_for(130000); shot("9-result-horizontal")
+    pg.click("#next"); shot("9-ready-horizontal"); pg.click("#finish"); shot("9-end-horizontal"); pg.click("#edit"); shot("9-setup-horizontal")
     assert not errors, errors
     b.close()
 print("OK")
