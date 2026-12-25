@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Charadas</title>
-<meta name="claude:search" content="Juego de charadas (mímica) en español para jugar en grupo con un solo móvil. Se eligen equipos y tiempo; en cada ronda un equipo elige la categoría y todos la juegan; doble toque marca la palabra como correcta y un toque la marca como mala. Portada rosa con un mimo ilustrado. También conocido como mímica, dígalo con mímica o caras y gestos.">
+<meta name="claude:search" content="Juego de charadas (mímica) en español para jugar en grupo con un solo teléfono. Se eligen equipos y tiempo; en cada ronda un equipo elige la categoría y todos la juegan; doble toque marca la palabra como correcta y un toque la marca como mala. Portada rosa con un mimo ilustrado. También conocido como mímica, dígalo con mímica o caras y gestos.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Passion+One:wght@400;700&display=swap">
 <style>
@@ -75,7 +75,7 @@ input:has(+[hidden]){grid-column:span 2}
     </svg>
   </header>
   <form>
-    <fieldset><legend><h2>Equipos</h2></legend><div id="teams"></div><button type="button" id="add">Añadir equipo</button></fieldset>
+    <fieldset><legend><h2>Equipos</h2></legend><div id="teams"></div><button type="button" id="add">Agregar equipo</button></fieldset>
     <fieldset><legend><h2>Tiempo de ronda</h2></legend><div class="opts" id="times"></div></fieldset>
     <div class="bar"><button class="go">Jugar</button></div>
   </form>
@@ -169,19 +169,19 @@ ol,ul{list-style:none;margin:0;padding:0}
 
 <script>
 {
-const WORDS = {
-  'Comida': 'Pizza|Espaguetis|Hamburguesa|Helado|Sopa|Huevo frito|Tortilla|Paella|Tacos|Sushi|Palomitas|Plátano|Sandía|Piña|Limón|Uvas|Naranja|Coco|Aguacate|Cebolla|Ajo|Zanahoria|Maíz|Queso|Pan|Chocolate|Churros|Pastel|Galleta|Chicle|Algodón de azúcar|Perrito caliente|Pollo asado|Langosta|Ensalada|Miel|Café|Batido|Croquetas|Picante',
-  'Animales': 'Perro|Gato|Elefante|Jirafa|Mono|Canguro|Pingüino|Serpiente|Cocodrilo|Tortuga|Conejo|Caballo|Vaca|Gallina|Pato|Águila|Búho|Loro|Tiburón|Delfín|Pulpo|Cangrejo|Rana|Araña|Abeja|Mariposa|Mosquito|Hormiga|Caracol|León|Oso|Lobo|Camello|Rinoceronte|Hipopótamo|Murciélago|Pavo real|Escorpión|Gorila|Perezoso',
-  'Deportes': 'Fútbol|Baloncesto|Tenis|Natación|Boxeo|Golf|Béisbol|Voleibol|Ciclismo|Esquí|Surf|Patinaje sobre hielo|Gimnasia|Halterofilia|Esgrima|Tiro con arco|Karate|Judo|Sumo|Rugby|Hockey|Ping-pong|Bolos|Dardos|Billar|Escalada|Paracaidismo|Buceo|Remo|Equitación|Maratón|Salto con pértiga|Lanzamiento de jabalina|Carrera de relevos|Yoga|Pádel|Waterpolo|Snowboard|Ajedrez|Lucha libre',
-  'Utensilios de la casa': 'Escoba|Fregona|Aspiradora|Plancha|Sartén|Olla|Cuchara|Tenedor|Cuchillo|Tijeras|Abrelatas|Sacacorchos|Rallador|Licuadora|Tostadora|Microondas|Lavadora|Nevera|Martillo|Destornillador|Taladro|Escalera|Cubo|Esponja|Cepillo de dientes|Secador de pelo|Peine|Espejo|Almohada|Paraguas|Despertador|Bombilla|Vela|Ventilador|Mando a distancia|Percha|Aguja e hilo|Embudo|Colador|Batidora',
-  'Acciones': 'Dormir|Llorar|Estornudar|Bailar|Cocinar|Conducir|Pescar|Pintar una pared|Ducharse|Afeitarse|Maquillarse|Lavarse los dientes|Cambiar un pañal|Hacer la cama|Planchar|Tender la ropa|Hacerse un selfi|Escribir un mensaje|Besar|Abrazar|Bostezar|Roncar|Resbalarse|Tropezar|Saltar a la comba|Hacer malabares|Inflar un globo|Soplar las velas|Pasear al perro|Buscar las llaves|Pedir la cuenta|Montar un mueble|Pelar patatas|Cortar el césped|Abrir un regalo|Hacer cosquillas|Susurrar|Contar dinero|Matar un mosquito|Empujar un coche',
-  'Profesiones': 'Médico|Dentista|Enfermera|Bombero|Policía|Profesor|Cocinero|Camarero|Peluquero|Carpintero|Albañil|Fontanero|Electricista|Mecánico|Piloto|Astronauta|Fotógrafo|Pintor|Escultor|Cantante|Director de orquesta|Bailarina|Actor|Payaso|Mago|Torero|Granjero|Jardinero|Pescador|Taxista|Cartero|Juez|Abogado|Detective|Científico|Veterinario|Árbitro|Modelo|Periodista|Programador',
-  'Películas': 'Titanic|Tiburón|El rey león|Frozen|Avatar|Matrix|Gladiator|King Kong|Rocky|E.T., el extraterrestre|Shrek|Buscando a Nemo|Toy Story|Harry Potter|Spider-Man|Batman|Superman|La sirenita|Pinocho|Aladdín|La bella y la bestia|Jurassic Park|Cazafantasmas|Karate Kid|El padrino|Forrest Gump|Piratas del Caribe|Indiana Jones|Star Wars|Drácula|Frankenstein|Ratatouille|Coco|El exorcista|Psicosis|La máscara|Kung Fu Panda|Madagascar|Tarzán|Terminator',
-  'Lugares': 'Playa|Montaña|Aeropuerto|Hospital|Escuela|Biblioteca|Cine|Teatro|Restaurante|Supermercado|Gimnasio|Piscina|Zoológico|Circo|Museo|Iglesia|Cementerio|Cárcel|Banco|Farmacia|Discoteca|Parque de atracciones|Estadio|Desierto|Selva|Isla desierta|Volcán|Cueva|Castillo|Granja|Ascensor|Sauna|Camping|Pista de esquí|París|Egipto|Nueva York|La Luna|Casa encantada|Peluquería',
-  'Transporte': 'Coche|Autobús|Moto|Bicicleta|Patinete|Avión|Helicóptero|Globo aerostático|Cohete|Barco|Velero|Submarino|Canoa|Moto de agua|Tren|Metro|Tranvía|Taxi|Ambulancia|Camión de bomberos|Camión de basura|Tractor|Excavadora|Grúa|Coche de carreras|Limusina|Trineo|Teleférico|Carruaje|Silla de ruedas|Monopatín|Patines|Paracaídas|Ala delta|Tanque|Carrito de golf|Triciclo|Alfombra voladora|Platillo volante|Escalera mecánica',
-  'Instrumentos': 'Guitarra|Piano|Violín|Batería|Flauta|Trompeta|Saxofón|Acordeón|Arpa|Tambor|Maracas|Pandereta|Castañuelas|Triángulo|Xilófono|Armónica|Violonchelo|Contrabajo|Clarinete|Trombón|Tuba|Gaita|Ukelele|Banjo|Bongós|Platillos|Órgano|Güiro|Silbato|Campana|Teclado|Bajo eléctrico|Guitarra eléctrica|Gong|Cajón flamenco|Mesa de DJ|Micrófono|Oboe|Bombo|Zambomba',
-  'Emociones': 'Alegría|Tristeza|Miedo|Enfado|Sorpresa|Asco|Vergüenza|Celos|Envidia|Amor|Aburrimiento|Nervios|Cansancio|Orgullo|Timidez|Curiosidad|Confusión|Alivio|Culpa|Esperanza|Estrés|Pánico|Nostalgia|Impaciencia|Entusiasmo|Decepción|Desconfianza|Ternura|Hambre|Sueño|Frío|Calor|Dolor de cabeza|Risa tonta|Desesperación|Soledad|Calma|Sospecha|Admiración|Pereza',
-  'Navidad': 'Papá Noel|Reyes Magos|Árbol de Navidad|Reno|Muñeco de nieve|Turrón|Villancico|Belén|Estrella|Regalo|Calcetín|Chimenea|Las doce uvas|Brindis|Cena familiar|Polvorón|Roscón de Reyes|Lotería|Duende|Campanas|Guirnalda|Luces de Navidad|Bola de nieve|Carta a los Reyes|Pavo relleno|Fuegos artificiales|Pastorcillo|Trineo de Papá Noel|Copo de nieve|Bufanda|Gorro de lana|Bastón de caramelo|Envolver regalos|Amigo invisible|Jersey navideño|Ángel|Cotillón|Cabalgata|Confeti|Cuenta atrás'
+const WORDS = { // español latino neutro: sin palabras ni costumbres de un solo país
+  'Comida': 'Pizza|Espagueti|Hamburguesa|Hot dog|Papas fritas|Helado|Sopa|Huevo frito|Arroz con pollo|Empanada|Sushi|Palomitas de maíz|Banana|Sandía|Piña|Limón|Uvas|Naranja|Coco|Mango|Aguacate|Cebolla|Ajo|Zanahoria|Tomate|Queso|Pan|Chocolate|Churros|Pastel de cumpleaños|Galleta|Chicle|Algodón de azúcar|Pollo asado|Langosta|Ensalada|Miel|Café|Flan|Salsa picante',
+  'Animales': 'Perro|Gato|Elefante|Jirafa|Mono|Canguro|Pingüino|Serpiente|Cocodrilo|Tortuga|Conejo|Caballo|Vaca|Gallina|Pato|Águila|Búho|Loro|Tiburón|Delfín|Pulpo|Cangrejo|Rana|Araña|Abeja|Mariposa|Mosquito|Hormiga|Caracol|León|Oso|Jaguar|Colibrí|Rinoceronte|Hipopótamo|Murciélago|Pavo real|Iguana|Tucán|Perezoso',
+  'Deportes': 'Fútbol|Básquetbol|Tenis|Natación|Boxeo|Golf|Béisbol|Voleibol|Ciclismo|Esquí|Surf|Patinaje sobre hielo|Gimnasia|Levantamiento de pesas|Esgrima|Tiro con arco|Karate|Judo|Sumo|Rugby|Hockey|Ping-pong|Bowling|Dardos|Billar|Escalada|Paracaidismo|Buceo|Remo|Equitación|Maratón|Carrera de obstáculos|Lanzamiento de jabalina|Carrera de relevos|Yoga|Automovilismo|Waterpolo|Snowboard|Ajedrez|Lucha libre',
+  'Utensilios de la casa': 'Escoba|Trapeador|Aspiradora|Plancha|Sartén|Olla|Cuchara|Tenedor|Cuchillo|Tijeras|Abrelatas|Sacacorchos|Rallador|Licuadora|Tostadora|Microondas|Lavadora|Refrigerador|Martillo|Destornillador|Taladro|Escalera|Balde|Esponja|Cepillo de dientes|Secador de pelo|Peine|Espejo|Almohada|Paraguas|Despertador|Lámpara|Vela|Ventilador|Control remoto|Reloj de pared|Aguja e hilo|Embudo|Colador|Batidora',
+  'Acciones': 'Dormir|Llorar|Estornudar|Bailar|Cocinar|Manejar|Pescar|Pintar una pared|Ducharse|Afeitarse|Maquillarse|Lavarse los dientes|Cambiar un pañal|Hacer la cama|Planchar|Tender la ropa|Tomarse una selfie|Escribir un mensaje|Besar|Abrazar|Bostezar|Roncar|Resbalarse|Tropezar|Saltar la cuerda|Hacer malabares|Inflar un globo|Soplar las velas|Pasear al perro|Buscar las llaves|Pedir la cuenta|Armar un mueble|Pelar papas|Regar las plantas|Abrir un regalo|Hacer cosquillas|Susurrar|Contar dinero|Matar un mosquito|Empujar un auto',
+  'Profesiones': 'Médico|Dentista|Enfermera|Bombero|Policía|Profesor|Cocinero|Mesero|Peluquero|Carpintero|Albañil|Plomero|Electricista|Mecánico|Piloto|Astronauta|Fotógrafo|Pintor|Escultor|Cantante|Director de orquesta|Bailarina|Actor|Payaso|Mago|Cajero|Granjero|Jardinero|Pescador|Taxista|Cartero|Juez|Abogado|Detective|Científico|Veterinario|Árbitro|Modelo|Periodista|Programador',
+  'Películas': 'Titanic|Tiburón|El rey león|Frozen|Avatar|Matrix|Gladiador|King Kong|Rocky|E.T., el extraterrestre|Shrek|Buscando a Nemo|Toy Story|Harry Potter|El Hombre Araña|Batman|Superman|La sirenita|Pinocho|Aladdín|La bella y la bestia|Jurassic Park|Los cazafantasmas|Karate Kid|El padrino|Forrest Gump|Piratas del Caribe|Indiana Jones|Star Wars|Drácula|Mi villano favorito|Ratatouille|Coco|El exorcista|Mi pobre angelito|La máscara|Kung Fu Panda|Madagascar|Tarzán|Terminator',
+  'Lugares': 'Playa|Montaña|Aeropuerto|Hospital|Escuela|Biblioteca|Cine|Teatro|Restaurante|Supermercado|Gimnasio|Piscina|Zoológico|Circo|Museo|Iglesia|Cementerio|Cárcel|Banco|Farmacia|Discoteca|Parque de diversiones|Estadio|Desierto|Selva|Isla desierta|Volcán|Cueva|Castillo|Granja|Ascensor|Sauna|Campamento|Mercado|París|Egipto|Nueva York|La Luna|Casa embrujada|Peluquería',
+  'Transporte': 'Auto|Autobús|Moto|Bicicleta|Scooter|Avión|Helicóptero|Globo aerostático|Cohete|Barco|Velero|Submarino|Canoa|Moto acuática|Tren|Metro|Tranvía|Taxi|Ambulancia|Camión de bomberos|Camión de basura|Tractor|Excavadora|Grúa|Auto de carreras|Limusina|Trineo|Teleférico|Carruaje|Silla de ruedas|Patineta|Patines|Paracaídas|Ala delta|Tanque|Carrito de golf|Triciclo|Alfombra voladora|Platillo volador|Escalera mecánica',
+  'Instrumentos': 'Guitarra|Piano|Violín|Batería|Flauta|Trompeta|Saxofón|Acordeón|Arpa|Tambor|Maracas|Pandereta|Congas|Triángulo|Xilófono|Armónica|Violonchelo|Contrabajo|Clarinete|Trombón|Tuba|Gaita|Ukelele|Banjo|Bongós|Platillos|Órgano|Güiro|Silbato|Campana|Teclado|Bajo eléctrico|Guitarra eléctrica|Gong|Marimba|Mesa de DJ|Micrófono|Oboe|Bombo|Timbales',
+  'Emociones': 'Alegría|Tristeza|Miedo|Enojo|Sorpresa|Asco|Vergüenza|Celos|Envidia|Amor|Aburrimiento|Nervios|Cansancio|Orgullo|Timidez|Curiosidad|Confusión|Alivio|Culpa|Esperanza|Estrés|Pánico|Nostalgia|Impaciencia|Entusiasmo|Decepción|Desconfianza|Ternura|Hambre|Sueño|Frío|Calor|Dolor de cabeza|Ataque de risa|Desesperación|Soledad|Calma|Sospecha|Admiración|Pereza',
+  'Navidad': 'Papá Noel|Reyes Magos|Árbol de Navidad|Reno|Muñeco de nieve|Ponche|Villancico|Pesebre|Estrella de Belén|Regalo|Bota navideña|Chimenea|Las doce uvas|Brindis|Cena de Nochebuena|Galletas de jengibre|Rosca de Reyes|Misa de Gallo|Duende|Campanas|Guirnalda|Luces de Navidad|Bola de nieve|Carta a los Reyes Magos|Pavo al horno|Fuegos artificiales|Pastorcito|Trineo de Papá Noel|Copo de nieve|Bufanda|Gorro de lana|Bastón de caramelo|Envolver regalos|Amigo secreto|Suéter navideño|Ángel|Abrazo de Año Nuevo|Niño Jesús|Confeti|Cuenta regresiva'
 };
 const COLORS = ['#1f4fd1', '#b8400a', '#6d28d9', '#0e7490', '#be185d', '#7c4a12', '#1e2a5a', '#5b6b12'];
 const TIMES = [30, 45, 60, 90, 120];
@@ -192,6 +192,7 @@ const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.crea
 const KEY = 'charadas';
 let S = { teams: ['Equipo 1', 'Equipo 2'].map(name => ({ name, score: 0 })), secs: 60, turn: 0, cat: null, decks: {}, on: false };
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
+for (const c in S.decks) S.decks[c] = S.decks[c].filter(w => WORDS[c]?.split('|').includes(w)); // partida guardada con listas anteriores
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
 let ticker = 0, audio;
@@ -305,6 +306,7 @@ document.fonts?.ready.then(() => { if (ticker) fit(); });
 
 $('start').onclick = () => {
   log = []; pending = 0; lastSec = 0;
+  $('flash').className = 'big'; // si no, al volver a mostrarse repite el último ✓ o ✗
   locked = Date.now() + 500; // ignora un toque de más sobre «Empezar»
   end = Date.now() + S.secs * 1000;
   navigator.wakeLock?.request('screen').catch(() => {});

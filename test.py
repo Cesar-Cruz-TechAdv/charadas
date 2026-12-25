@@ -18,7 +18,7 @@ with sync_playwright() as p:
     # sin palabras repetidas dentro de una categoría y sin huecos
     dup = pg.evaluate("""() => { const s = document.querySelector('body > script').textContent;
       return [...s.matchAll(/^  '([^']+)': '([^']+)'/gm)].map(m => { const w = m[2].split('|'); return [m[1], w.length, new Set(w).size, w.every(x => x.trim())]; }); }""")
-    assert len(dup) == 12 and all(n == u and full for _, n, u, full in dup), dup
+    assert len(dup) == 12 and all(n == u == 40 and full for _, n, u, full in dup), dup
 
     shot("1-setup"); shot("1-setup-full", True)
     pg.click("#add"); assert pg.locator(".team").count() == 3
@@ -50,12 +50,15 @@ with sync_playwright() as p:
     assert pg.inner_text("#score li:first-child b") == "4"
     # todos juegan la misma categoría y después elige el siguiente equipo
     def turn():
-        pg.click("#start"); cat = pg.inner_text("#cat"); pg.clock.run_for(31000); return cat
+        pg.click("#start"); assert pg.get_attribute("#flash", "class") == "big"; cat = pg.inner_text("#cat"); pg.clock.run_for(31000); return cat
     assert turn() == "Películas" and pg.inner_text("#next") == "Turno de Equipo 3"; pg.click("#next")
     assert turn() == "Películas" and pg.inner_text("#next") == "Equipo 2 elige categoría"; pg.click("#next")
     assert pg.inner_text("#picker") == "Equipo 2" and "Ronda 2" in pg.inner_text("#pround")
+    # una partida guardada con palabras ya retiradas no las muestra
+    pg.evaluate("() => { const s = JSON.parse(localStorage.charadas); s.decks.Animales = ['Palabra vieja']; localStorage.charadas = JSON.stringify(s); }")
     pg.reload(); assert pg.inner_text("#picker") == "Equipo 2"
     choose("Animales"); assert pg.inner_text("#who") == "Los <b>Primos</b>"
+    pg.click("#start"); assert pg.inner_text("#word") != "Palabra vieja"; pg.reload()
     assert turn() == "Animales"; pg.click("#next")
 
     finish = lambda: pg.click(".finish:visible")
