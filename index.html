@@ -212,12 +212,16 @@ const show = (id, team = 0) => {
 };
 
 // Giro: si el móvil tiene bloqueado el giro automático, se gira la partida con el sensor
-let held = null, turn = 0, goal = 0, turning; // held: grados que hay que girar el contenido respecto al aparato
+const phone = matchMedia('(pointer:coarse)').matches;
+let held = null, turn = 0, side = 90, goal = 0, turning; // held: grados que hay que girar el contenido respecto al aparato
 const layout = () => {
-  const on = turn !== 0 && $('setup').hidden; // la configuración no: se escribe con el teclado, que no gira
-  document.body.classList.toggle('turn', on);
-  document.body.classList.toggle('wide', innerWidth > innerHeight !== on);
-  document.body.style.setProperty('--r', turn + 'deg');
+  const wide = innerWidth > innerHeight;
+  if (turn) side = turn; // último lado hacia el que se giró
+  let r = $('setup').hidden ? turn : 0; // la configuración no: se escribe con el teclado, que no gira
+  if (phone && !$('play').hidden) r = wide ? 0 : side; // la palabra, siempre en horizontal
+  document.body.classList.toggle('turn', r !== 0);
+  document.body.classList.toggle('wide', wide !== (r !== 0));
+  document.body.style.setProperty('--r', r + 'deg');
   if (ticker) fit();
 };
 // lo que falta por girar, descontando lo que ya haya girado el navegador
@@ -236,7 +240,7 @@ const tilt = e => {
   turning = setTimeout(() => { turn = goal; layout(); }, 600); // deja que el navegador gire primero si puede
 };
 const motion = async () => {
-  if (!matchMedia('(pointer:coarse)').matches || !window.DeviceOrientationEvent) return;
+  if (!phone || !window.DeviceOrientationEvent) return;
   try { // iPhone pide permiso y solo tras un toque
     if (await (DeviceOrientationEvent.requestPermission?.() ?? 'granted') === 'granted') addEventListener('deviceorientation', tilt);
   } catch {}

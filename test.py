@@ -89,6 +89,12 @@ with sync_playwright() as p:
     hold(0, -90); assert state()[0] == ""                                     # la configuración no se gira
     pg.click("form .go"); choose("Transporte"); pg.clock.run_for(500)
     hold(90, 0); assert state()[:2] == ["", False]
+    pg.click("#start"); pg.clock.run_for(600)                                 # la palabra sale en horizontal aunque el móvil esté en vertical
+    assert state() == ["90deg", True, 0, 0, 390, 780]; shot("8-play-vertical")
+    hold(0, 90); assert state()[0] == "-90deg"                                # y sigue el lado hacia el que se gira
+    hold(90, 0); assert state()[0] == "-90deg"
+    pg.clock.run_for(130000); assert state()[:2] == ["", False]               # los resultados vuelven a vertical
+    pg.click("#next")
     hold(0, -90); assert state() == ["90deg", True, 0, 0, 390, 780]; shot("8-ready-girada")
     hold(0, 90); assert state()[0] == "-90deg"
     hold(5, 5); assert state()[0] == "-90deg"                                 # plano sobre la mesa: no cambia
