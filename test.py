@@ -14,6 +14,8 @@ with sync_playwright() as p:
     shot = lambda n, full=False: shots and pg.screenshot(path=f"{shots}/{n}.png", full_page=full)
     tap = lambda: pg.touchscreen.tap(200, 400)
     hits = lambda: pg.inner_text("#hits")
+    def begin():                                                              # Empezar y dejar pasar la cuenta regresiva
+        pg.click("#start"); pg.clock.run_for(5200)
 
     # sin palabras repetidas dentro de una categoría y sin huecos
     dup = pg.evaluate("""() => { const s = document.querySelector('body > script').textContent;
@@ -30,14 +32,14 @@ with sync_playwright() as p:
     shot("2-ready")
 
     pg.click("#start"); assert pg.inner_text("#time") == "30" and pg.inner_text("#cat") == "Películas"
-    tap(); pg.clock.run_for(400); assert pg.inner_text("#flash") == ""       # toque de más tras Empezar
-    pg.clock.run_for(300)
-    tap(); tap(); assert hits() == "1 bien"; shot("3-flash"); pg.clock.run_for(500)   # doble = correcta
-    tap(); assert pg.inner_text("#flash") == "✓"; pg.clock.run_for(320)      # uno = mala, tras el margen
-    assert pg.inner_text("#flash") == "✗" and hits() == "1 bien"
-    tap(); pg.clock.run_for(600)                                              # segundo toque lento: ignorado
+    assert pg.inner_text("#word") == "5"; tap(); pg.clock.run_for(2100)       # cuenta regresiva: los toques no cuentan
+    assert pg.inner_text("#word") in "32" and pg.inner_text("#flash") == ""; shot("3-cuenta")
+    pg.clock.run_for(3100); assert not pg.inner_text("#word").isdigit() and hits() == "0 bien" and int(pg.inner_text("#time")) >= 29
+    tap(); assert hits() == "0 bien"; pg.clock.run_for(320); assert pg.inner_text("#flash") == "✓" and hits() == "1 bien"   # un toque = correcta
+    tap(); pg.clock.run_for(600); assert hits() == "1 bien"                   # segundo toque lento: ignorado
+    tap(); tap(); assert pg.inner_text("#flash") == "✗" and hits() == "1 bien"; pg.clock.run_for(500)                      # doble = mala
     shot("4-play")
-    tap(); tap(); pg.clock.run_for(500); assert hits() == "2 bien"
+    tap(); pg.clock.run_for(700); assert hits() == "2 bien"
     pg.keyboard.press("ArrowRight"); assert hits() == "3 bien"
     pg.clock.run_for(31000)
     assert pg.is_visible("#result") and pg.inner_text("#rsum") == "3 aciertos"
@@ -50,7 +52,7 @@ with sync_playwright() as p:
     assert pg.inner_text("#score li:first-child b") == "4"
     # todos juegan la misma categoría y después elige el siguiente equipo
     def turn():
-        pg.click("#start"); assert pg.get_attribute("#flash", "class") == "big"; cat = pg.inner_text("#cat"); pg.clock.run_for(31000); return cat
+        pg.click("#start"); assert pg.get_attribute("#flash", "class") == "big"; cat = pg.inner_text("#cat"); pg.clock.run_for(36000); return cat
     assert turn() == "Películas" and pg.inner_text("#next") == "Turno de Equipo 3"; pg.click("#next")
     assert turn() == "Películas" and pg.inner_text("#next") == "Equipo 2 elige categoría"; pg.click("#next")
     assert pg.inner_text("#picker") == "Equipo 2" and "Ronda 2" in pg.inner_text("#pround")
@@ -58,7 +60,7 @@ with sync_playwright() as p:
     pg.evaluate("() => { const s = JSON.parse(localStorage.charadas); s.decks.Animales = ['Palabra vieja']; localStorage.charadas = JSON.stringify(s); }")
     pg.reload(); assert pg.inner_text("#picker") == "Equipo 2"
     choose("Animales"); assert pg.inner_text("#who") == "Los <b>Primos</b>"
-    pg.click("#start"); assert pg.inner_text("#word") != "Palabra vieja"; pg.reload()
+    begin(); assert pg.inner_text("#word") != "Palabra vieja"; pg.reload()
     assert turn() == "Animales"; pg.click("#next")
 
     finish = lambda: pg.click(".finish:visible")
@@ -75,7 +77,7 @@ with sync_playwright() as p:
         for cat, n, *_ in dup:                                                # todas las palabras de todas las categorías
             choose(cat); seen = set()
             for _ in range(3):
-                pg.click("#start"); pg.clock.run_for(600)
+                begin()
                 for _ in range(14):
                     seen.add(pg.inner_text("#word"))
                     assert pg.evaluate("() => { const w = document.getElementById('word'), b = document.getElementById('box'); return w.scrollWidth <= b.clientWidth && w.offsetHeight <= b.clientHeight && document.documentElement.scrollWidth <= innerWidth; }"), pg.inner_text("#word")
@@ -83,6 +85,18 @@ with sync_playwright() as p:
                 seen.add(pg.inner_text("#word")); pg.clock.run_for(31000); pg.click("#next")
             assert len(seen) == n, (cat, len(seen))                           # 3 equipos, ninguna repetida antes de agotarla
         finish(); pg.click("#edit")
+
+    # sonidos: cuenta (5), salida, acierto y fallo; y un toque justo antes del final cuenta
+    pg.evaluate("""() => { window.notes = []; const s = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function (t) { notes.push(this.frequency.value); s.call(this, t); }; }""")
+    heard = lambda: [round(x) for x in pg.evaluate("notes.splice(0)")]
+    pg.set_viewport_size({"width": 390, "height": 780})
+    pg.click("form .go"); choose("Comida"); begin(); assert heard() == [600] * 5 + [523, 784]
+    tap(); pg.clock.run_for(700); assert heard() == [880, 1319]
+    tap(); tap(); pg.clock.run_for(700); assert heard() == [311, 208]
+    while pg.evaluate("parseFloat(document.getElementById('level').style.transform.slice(7)) * 30000") > 250: pg.clock.run_for(50)
+    tap(); pg.clock.run_for(400); assert pg.inner_text("#rsum") == "2 aciertos"
+    pg.click("#next"); finish(); pg.click("#edit")
 
     # giro con el sensor cuando el móvil está bloqueado en vertical
     hold = lambda beta, gamma: (pg.evaluate("([beta, gamma]) => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { beta, gamma }))", [beta, gamma]), pg.clock.run_for(700))
@@ -92,7 +106,7 @@ with sync_playwright() as p:
     hold(0, -90); assert state()[0] == ""                                     # la configuración no se gira
     pg.click("form .go"); choose("Transporte"); pg.clock.run_for(500)
     hold(90, 0); assert state()[:2] == ["", False]
-    pg.click("#start"); pg.clock.run_for(600)                                 # la palabra sale en horizontal aunque el móvil esté en vertical
+    begin()                                 # la palabra sale en horizontal aunque el móvil esté en vertical
     assert state() == ["90deg", True, 0, 0, 390, 780]; shot("8-play-vertical")
     hold(0, 90); assert state()[0] == "-90deg"                                # y sigue el lado hacia el que se gira
     hold(90, 0); assert state()[0] == "-90deg"
@@ -102,8 +116,8 @@ with sync_playwright() as p:
     hold(0, 90); assert state()[0] == "-90deg"
     hold(5, 5); assert state()[0] == "-90deg"                                 # plano sobre la mesa: no cambia
     hold(-90, 0); assert state()[0] == "-90deg"                               # boca abajo: no cambia
-    pg.click("#start"); pg.clock.run_for(600); assert state() == ["-90deg", True, 0, 0, 390, 780]
-    tap(); tap(); assert hits() == "1 bien"; pg.clock.run_for(500)
+    begin(); assert state() == ["-90deg", True, 0, 0, 390, 780]
+    tap(); pg.clock.run_for(700); assert hits() == "1 bien"
     for _ in range(40):
         assert pg.evaluate("() => { const w = document.getElementById('word'), b = document.getElementById('box'); return w.scrollWidth <= b.clientWidth && w.offsetHeight <= b.clientHeight; }"), pg.inner_text("#word")
         pg.keyboard.press("ArrowRight"); pg.clock.run_for(310)

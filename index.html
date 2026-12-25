@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Charadas</title>
-<meta name="claude:search" content="Juego de charadas (mímica) en español para jugar en grupo con un solo teléfono. Se eligen equipos y tiempo; en cada ronda un equipo elige la categoría y todos la juegan; doble toque marca la palabra como correcta y un toque la marca como mala. Portada rosa con un mimo ilustrado. También conocido como mímica, dígalo con mímica o caras y gestos.">
+<meta name="claude:search" content="Juego de charadas (mímica) en español para jugar en grupo con un solo teléfono. Se eligen equipos y tiempo; en cada ronda un equipo elige la categoría y todos la juegan; un toque marca la palabra como correcta y doble toque la marca como mala. Portada rosa con un mimo ilustrado. También conocido como mímica, dígalo con mímica o caras y gestos.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Passion+One:wght@400;700&display=swap">
 <style>
@@ -121,7 +121,7 @@ ol,ul{list-style:none;margin:0;padding:0}
     <button class="alt finish">Terminar partida</button>
   </div>
   <div class="col">
-    <div class="how"><div><b>Doble toque</b>correcta</div><div><b>Un toque</b>mala</div></div>
+    <div class="how"><div><b>Un toque</b>correcta</div><div><b>Doble toque</b>mala</div></div>
     <p class="keys">Con teclado: flecha derecha, correcta; flecha izquierda, mala.</p>
     <ol class="score" id="score"></ol>
   </div>
@@ -144,7 +144,7 @@ ol,ul{list-style:none;margin:0;padding:0}
   <div id="level"></div>
   <div class="top"><span id="cat"></span><span class="big" id="time" role="timer"></span><span id="hits"></span></div>
   <div id="box"><div class="big" id="word"></div></div>
-  <div>Doble toque: correcta. Un toque: mala.</div>
+  <div>Un toque: correcta. Doble toque: mala.</div>
   <div id="flash" class="big" aria-hidden="true"></div>
 </main>
 
@@ -196,12 +196,15 @@ for (const c in S.decks) S.decks[c] = S.decks[c].filter(w => WORDS[c]?.split('|'
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
 let ticker = 0, audio;
-const beep = (freq, dur = .15) => { try {
+const beep = (freq, dur, delay = 0, type = 'sine') => { try {
   audio ??= new AudioContext(); audio.resume();
-  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
-  o.frequency.value = freq; g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-  o.connect(g).connect(audio.destination); o.start(); o.stop(t + dur);
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + delay;
+  o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dur);
 } catch {} };
+const soundGo = () => { beep(523, .12); beep(784, .3, .12); };
+const soundOk = () => { beep(880, .1); beep(1319, .25, .1); };
+const soundBad = () => { beep(311, .14, 0, 'square'); beep(208, .3, .14, 'square'); }; // onda cuadrada: un tono grave puro casi no se oye en un teléfono
 
 const show = (id, team = 0) => {
   for (const m of document.querySelectorAll('main')) m.hidden = m.id !== id;
@@ -288,7 +291,8 @@ const ready = () => {
   show('ready', current());
 };
 
-let log, card, end, pending, locked, lastSec;
+const COUNTDOWN = 5;
+let log, card, begin, end, pending, locked, lastSec;
 const nextWord = () => {
   const deck = S.decks[S.cat]?.length ? S.decks[S.cat] : S.decks[S.cat] = WORDS[S.cat].split('|');
   card = deck.splice(Math.floor(Math.random() * deck.length), 1)[0]; // sin repetir hasta agotar la categoría
@@ -305,17 +309,24 @@ const fit = () => {
 document.fonts?.ready.then(() => { if (ticker) fit(); });
 
 $('start').onclick = () => {
-  log = []; pending = 0; lastSec = 0;
+  log = []; card = null; pending = 0; lastSec = 0;
   $('flash').className = 'big'; // si no, al volver a mostrarse repite el último ✓ o ✗
-  locked = Date.now() + 500; // ignora un toque de más sobre «Empezar»
-  end = Date.now() + S.secs * 1000;
+  begin = Date.now() + COUNTDOWN * 1000;
+  end = begin + S.secs * 1000;
+  locked = begin; // durante la cuenta regresiva no cuentan los toques
   navigator.wakeLock?.request('screen').catch(() => {});
-  beep(660);
+  $('cat').textContent = S.cat; $('hits').textContent = '0 bien'; $('time').textContent = S.secs; $('level').style.transform = '';
   show('play', current());
   ticker = setInterval(tick, 100);
-  tick(); nextWord();
+  tick();
 };
 const tick = () => {
+  const wait = Math.ceil((begin - Date.now()) / 1000);
+  if (wait > 0) {
+    if (wait !== lastSec) { $('word').textContent = lastSec = wait; fit(); beep(600, .08); }
+    return;
+  }
+  if (!card) { soundGo(); nextWord(); }
   const left = Math.max(0, end - Date.now()), sec = Math.ceil(left / 1000);
   $('time').textContent = sec;
   $('level').style.transform = `scaleY(${left / S.secs / 1000})`;
@@ -326,7 +337,7 @@ const tick = () => {
 const answer = ok => {
   locked = Date.now() + 300; // un doble toque lento no debe contar dos veces
   log.push({ word: card, ok });
-  beep(ok ? 880 : 220, .2);
+  ok ? soundOk() : soundBad();
   navigator.vibrate?.(ok ? [40, 40, 40] : 150);
   const f = $('flash');
   f.className = 'big'; void f.offsetWidth;
@@ -335,8 +346,8 @@ const answer = ok => {
 };
 $('play').onpointerdown = e => {
   if (!e.isPrimary || Date.now() < locked) return;
-  if (pending) { clearTimeout(pending); pending = 0; answer(true); }
-  else pending = setTimeout(() => { pending = 0; answer(false); }, DOUBLE_MS);
+  if (pending) { clearTimeout(pending); pending = 0; answer(false); }
+  else pending = setTimeout(() => { pending = 0; answer(true); }, DOUBLE_MS);
 };
 $('play').oncontextmenu = e => e.preventDefault();
 addEventListener('keydown', e => {
@@ -348,7 +359,7 @@ addEventListener('keydown', e => {
 const finishTurn = () => {
   clearInterval(ticker); clearTimeout(pending); ticker = 0;
   beep(330, .9); navigator.vibrate?.(600);
-  log.push({ word: card, ok: false }); // la última, por si la adivinaron justo al sonar
+  log.push({ word: card, ok: !!pending }); // la última: correcta si el toque llegó justo antes del final
   const i = current(), team = S.teams[i];
   team.score += log.filter(w => w.ok).length;
   S.turn++;
