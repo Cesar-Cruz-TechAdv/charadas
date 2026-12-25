@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charadas</title>
+<meta name="claude:search" content="Juego de charadas (mímica) en español para jugar en grupo con un solo móvil. Se eligen equipos, categorías y tiempo de ronda; doble toque marca la palabra como correcta y un toque la marca como mala. Portada rosa con un mimo ilustrado. También conocido como mímica, dígalo con mímica o caras y gestos.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Passion+One:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--pink:#ffb3c7;--ink:#1b1f4b;--red:#c9202b;--white:#fff;--soft:#ffe6ed}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--white);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Passion One",Impact,sans-serif;font-weight:700;line-height:1;margin:0}
+h2{font-size:30px}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;padding:10px 18px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.go{width:100%;min-height:60px;background:var(--red);color:#fff;font-size:20px}
+.alt{width:100%;background:none;text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:4px solid #2f6bff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#setup{min-height:100dvh}
+.hero{background:var(--pink);text-align:center;padding-top:20px;overflow:hidden}
+.hero h1{font-size:clamp(68px,22vw,120px);line-height:.85}
+.hero p{margin:8px auto 0;padding:0 16px;font-weight:600}
+.hero svg{display:block;width:min(100%,420px);margin:0 auto}
+.glove{animation:glass 2.6s ease-in-out infinite alternate}
+.glove.r{animation-direction:alternate-reverse}
+@keyframes glass{to{transform:translateY(-14px)}}
+form{padding:28px 16px 0;display:grid;gap:32px;max-width:640px;margin:0 auto}
+fieldset{border:0;padding:0;margin:0}
+legend{padding:0;margin-bottom:12px}
+.team{display:grid;grid-template-columns:20px 1fr 48px;gap:10px;align-items:center;margin-bottom:10px}
+.team i{height:48px;border-radius:8px;background:var(--c)}
+.team input{height:48px;border:2px solid var(--ink);border-radius:14px;padding:0 14px;width:100%;font-weight:600}
+input:has(+[hidden]){grid-column:span 2}
+.team button{padding:0;background:var(--soft);font-size:22px}
+#add{background:var(--soft);width:100%}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#times{grid-template-columns:repeat(5,1fr);gap:8px}
+.opts label{position:relative;display:block;cursor:pointer}
+.opts input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts span{display:grid;place-items:center;text-align:center;min-height:52px;padding:6px;border-radius:14px;background:var(--soft);font-weight:600;line-height:1.2}
+.opts input:checked+span{background:var(--ink);color:#fff}
+.opts input:focus-visible+span{outline:4px solid #2f6bff;outline-offset:2px}
+.bar{position:sticky;bottom:0;background:#fff;padding:12px 0 max(16px,env(safe-area-inset-bottom))}
+.bar p{margin:0 0 8px;color:var(--red);font-weight:600;text-align:center}
+@media(min-width:900px){#setup{display:grid;grid-template-columns:1fr 1fr}.hero{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column}.hero svg{margin-top:auto;width:min(100%,70dvh)}form{width:100%;padding:48px 40px 0}}
+</style>
+<main id="setup" hidden>
+  <header class="hero">
+    <h1>Charadas</h1>
+    <p>Haz mímica, sin hablar. Tu equipo adivina.</p>
+    <svg viewBox="0 0 360 250" aria-hidden="true">
+      <defs><pattern id="st" width="20" height="22" patternUnits="userSpaceOnUse"><rect width="20" height="22" fill="#fff"/><rect width="20" height="11" fill="#1b1f4b"/></pattern>
+      <g id="hand" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"><path d="M-17 0-24-36M-6-4-8-46M6-4 8-45M17 0 23-35M18 16 36-2"/><rect x="-18" y="-6" width="36" height="34" rx="12" fill="#fff"/><path d="M-10 6v12M0 4v15M10 6v12" stroke="#1b1f4b" stroke-width="2.5"/></g></defs>
+      <path d="M118 236 58 226 54 150M242 236l60-10 4-76" fill="none" stroke="url(#st)" stroke-width="38" stroke-linejoin="round"/>
+      <path d="M92 250c2-38 36-54 88-54s86 16 88 54z" fill="url(#st)"/>
+      <g class="glove"><use href="#hand" transform="matrix(-1 0 0 1 54 118)"/></g>
+      <g class="glove r"><use href="#hand" transform="translate(306 118)"/></g>
+      <path d="M160 160h40v40h-40z" fill="#f3d3c4"/>
+      <path d="M138 192c20 16 64 16 84 0l4 16c-26 18-66 18-92 0zM196 208l30 34-22 2-18-32z" fill="#e0262e"/>
+      <path d="M122 106c-6-50 122-50 116 0l-6 34H128z" fill="#1b1f4b"/>
+      <ellipse cx="180" cy="116" rx="52" ry="60" fill="#fff"/>
+      <path d="M146 92q12-14 26-4M190 86q14-8 26 6" fill="none" stroke="#1b1f4b" stroke-width="5" stroke-linecap="round"/>
+      <path d="M160 98l5 14-5 24-5-24zM202 98l5 14-5 24-5-24z" fill="#1b1f4b"/>
+      <circle cx="160" cy="112" r="8" fill="#1b1f4b"/><circle cx="202" cy="112" r="8" fill="#1b1f4b"/><circle cx="163" cy="109" r="2.6" fill="#fff"/><circle cx="205" cy="109" r="2.6" fill="#fff"/>
+      <circle cx="144" cy="134" r="9" fill="#ffb3c7"/><circle cx="218" cy="134" r="9" fill="#ffb3c7"/>
+      <ellipse cx="181" cy="152" rx="9" ry="11" fill="#e0262e"/>
+      <path d="M116 78c-8-40 48-62 92-50 40 10 50 34 34 50-30-14-92-16-126 0z" fill="#e0262e"/><path d="M178 26l4-14" stroke="#e0262e" stroke-width="7" stroke-linecap="round"/>
+    </svg>
+  </header>
+  <form>
+    <fieldset><legend><h2>Equipos</h2></legend><div id="teams"></div><button type="button" id="add">Añadir equipo</button></fieldset>
+    <fieldset><legend><h2>Categorías</h2></legend><div class="opts" id="cats"></div></fieldset>
+    <fieldset><legend><h2>Tiempo de ronda</h2></legend><div class="opts" id="times"></div></fieldset>
+    <div class="bar"><p id="err" role="alert" hidden>Elige al menos una categoría.</p><button class="go">Jugar</button></div>
+  </form>
+</main>
+
+<style>
+.full{min-height:100dvh;background:var(--c);color:#fff;padding:24px 16px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:20px;align-items:center}
+.full>*{width:100%;max-width:560px}
+.full .big{font-size:clamp(48px,15vw,88px);overflow-wrap:anywhere}
+.full p{margin:0}
+.full .go{background:#fff;color:var(--ink);margin-top:auto}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;font-weight:600}
+.how div{border:3px solid #fff;border-radius:16px;padding:14px 8px}
+.how b{display:block;font:700 clamp(24px,7.4vw,34px)/1 "Passion One",Impact,sans-serif}
+.keys{display:none}@media(hover:hover){.keys{display:block}}
+ol,ul{list-style:none;margin:0;padding:0}
+.score li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:2px solid #ffffff59;font-weight:600;font-size:18px}
+.score b{font:700 28px/1 "Passion One",Impact,sans-serif}
+#words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#words button{width:100%;height:100%;display:flex;gap:10px;align-items:center;text-align:left;background:#0003;color:#fff;line-height:1.2;padding:8px 12px}
+#words [aria-pressed=true]{background:#fff;color:var(--ink)}
+</style>
+<main id="ready" class="full" hidden>
+  <div><p id="round"></p><h1 class="big" id="who"></h1></div>
+  <div class="how"><div><b>Doble toque</b>correcta</div><div><b>Un toque</b>mala</div></div>
+  <p class="keys">Con teclado: flecha derecha, correcta; flecha izquierda, mala.</p>
+  <ol class="score" id="score"></ol>
+  <button class="go" id="start">Empezar</button>
+  <button class="alt" id="finish">Terminar partida</button>
+</main>
+
+<style>
+#play{position:fixed;inset:0;background:color-mix(in srgb,var(--c),#000 45%);color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:pointer;display:grid;grid-template-rows:auto 1fr auto;padding:16px 16px max(16px,env(safe-area-inset-bottom));text-align:center;overflow:hidden}
+#play>*{position:relative}
+#level{position:absolute;inset:0;background:var(--c);transform-origin:bottom}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:18px}
+#time{font-size:64px;font-variant-numeric:tabular-nums}
+#box{display:grid;place-items:center;overflow:hidden}
+#word{width:100%}
+#flash{position:absolute;inset:0;display:grid;place-items:center;font-size:min(60vw,60vh);opacity:0;pointer-events:none}
+#flash.ok{background:#0a7d3c;animation:pop .45s}#flash.no{background:#c9202b;animation:pop .45s}
+@keyframes pop{0%,60%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#flash.ok,#flash.no{animation:pop .45s steps(1)!important}}
+</style>
+<main id="play" hidden>
+  <div id="level"></div>
+  <div class="top"><span id="cat"></span><span class="big" id="time" role="timer"></span><span id="hits"></span></div>
+  <div id="box"><div class="big" id="word"></div></div>
+  <div>Doble toque: correcta. Un toque: mala.</div>
+  <div id="flash" class="big" aria-hidden="true"></div>
+</main>
+
+<main id="result" class="full" hidden>
+  <div><p id="rwho"></p><h1 class="big" id="rsum"></h1></div>
+  <p>¿Algún toque salió mal? Toca la palabra para corregirla.</p>
+  <ul id="words"></ul>
+  <button class="go" id="next"></button>
+</main>
+
+<main id="end" class="full" hidden>
+  <h1 class="big" id="win"></h1>
+  <ol class="score" id="final"></ol>
+  <button class="go" id="again">Revancha</button>
+  <button class="alt" id="back">Seguir esta partida</button>
+  <button class="alt" id="edit">Cambiar equipos o categorías</button>
+</main>
+
+<script>
+{
+const WORDS = {
+  'Comida': 'Pizza|Espaguetis|Hamburguesa|Helado|Sopa|Huevo frito|Tortilla|Paella|Tacos|Sushi|Palomitas|Plátano|Sandía|Piña|Limón|Uvas|Naranja|Coco|Aguacate|Cebolla|Ajo|Zanahoria|Maíz|Queso|Pan|Chocolate|Churros|Pastel|Galleta|Chicle|Algodón de azúcar|Perrito caliente|Pollo asado|Langosta|Ensalada|Miel|Café|Batido|Croquetas|Picante',
+  'Animales': 'Perro|Gato|Elefante|Jirafa|Mono|Canguro|Pingüino|Serpiente|Cocodrilo|Tortuga|Conejo|Caballo|Vaca|Gallina|Pato|Águila|Búho|Loro|Tiburón|Delfín|Pulpo|Cangrejo|Rana|Araña|Abeja|Mariposa|Mosquito|Hormiga|Caracol|León|Oso|Lobo|Camello|Rinoceronte|Hipopótamo|Murciélago|Pavo real|Escorpión|Gorila|Perezoso',
+  'Deportes': 'Fútbol|Baloncesto|Tenis|Natación|Boxeo|Golf|Béisbol|Voleibol|Ciclismo|Esquí|Surf|Patinaje sobre hielo|Gimnasia|Halterofilia|Esgrima|Tiro con arco|Karate|Judo|Sumo|Rugby|Hockey|Ping-pong|Bolos|Dardos|Billar|Escalada|Paracaidismo|Buceo|Remo|Equitación|Maratón|Salto con pértiga|Lanzamiento de jabalina|Carrera de relevos|Yoga|Pádel|Waterpolo|Snowboard|Ajedrez|Lucha libre',
+  'Utensilios de la casa': 'Escoba|Fregona|Aspiradora|Plancha|Sartén|Olla|Cuchara|Tenedor|Cuchillo|Tijeras|Abrelatas|Sacacorchos|Rallador|Licuadora|Tostadora|Microondas|Lavadora|Nevera|Martillo|Destornillador|Taladro|Escalera|Cubo|Esponja|Cepillo de dientes|Secador de pelo|Peine|Espejo|Almohada|Paraguas|Despertador|Bombilla|Vela|Ventilador|Mando a distancia|Percha|Aguja e hilo|Embudo|Colador|Batidora',
+  'Acciones': 'Dormir|Llorar|Estornudar|Bailar|Cocinar|Conducir|Pescar|Pintar una pared|Ducharse|Afeitarse|Maquillarse|Lavarse los dientes|Cambiar un pañal|Hacer la cama|Planchar|Tender la ropa|Hacerse un selfi|Escribir un mensaje|Besar|Abrazar|Bostezar|Roncar|Resbalarse|Tropezar|Saltar a la comba|Hacer malabares|Inflar un globo|Soplar las velas|Pasear al perro|Buscar las llaves|Pedir la cuenta|Montar un mueble|Pelar patatas|Cortar el césped|Abrir un regalo|Hacer cosquillas|Susurrar|Contar dinero|Matar un mosquito|Empujar un coche',
+  'Profesiones': 'Médico|Dentista|Enfermera|Bombero|Policía|Profesor|Cocinero|Camarero|Peluquero|Carpintero|Albañil|Fontanero|Electricista|Mecánico|Piloto|Astronauta|Fotógrafo|Pintor|Escultor|Cantante|Director de orquesta|Bailarina|Actor|Payaso|Mago|Torero|Granjero|Jardinero|Pescador|Taxista|Cartero|Juez|Abogado|Detective|Científico|Veterinario|Árbitro|Modelo|Periodista|Programador',
+  'Películas': 'Titanic|Tiburón|El rey león|Frozen|Avatar|Matrix|Gladiator|King Kong|Rocky|E.T., el extraterrestre|Shrek|Buscando a Nemo|Toy Story|Harry Potter|Spider-Man|Batman|Superman|La sirenita|Pinocho|Aladdín|La bella y la bestia|Jurassic Park|Cazafantasmas|Karate Kid|El padrino|Forrest Gump|Piratas del Caribe|Indiana Jones|Star Wars|Drácula|Frankenstein|Ratatouille|Coco|El exorcista|Psicosis|La máscara|Kung Fu Panda|Madagascar|Tarzán|Terminator',
+  'Lugares': 'Playa|Montaña|Aeropuerto|Hospital|Escuela|Biblioteca|Cine|Teatro|Restaurante|Supermercado|Gimnasio|Piscina|Zoológico|Circo|Museo|Iglesia|Cementerio|Cárcel|Banco|Farmacia|Discoteca|Parque de atracciones|Estadio|Desierto|Selva|Isla desierta|Volcán|Cueva|Castillo|Granja|Ascensor|Sauna|Camping|Pista de esquí|París|Egipto|Nueva York|La Luna|Casa encantada|Peluquería',
+  'Transporte': 'Coche|Autobús|Moto|Bicicleta|Patinete|Avión|Helicóptero|Globo aerostático|Cohete|Barco|Velero|Submarino|Canoa|Moto de agua|Tren|Metro|Tranvía|Taxi|Ambulancia|Camión de bomberos|Camión de basura|Tractor|Excavadora|Grúa|Coche de carreras|Limusina|Trineo|Teleférico|Carruaje|Silla de ruedas|Monopatín|Patines|Paracaídas|Ala delta|Tanque|Carrito de golf|Triciclo|Alfombra voladora|Platillo volante|Escalera mecánica',
+  'Instrumentos': 'Guitarra|Piano|Violín|Batería|Flauta|Trompeta|Saxofón|Acordeón|Arpa|Tambor|Maracas|Pandereta|Castañuelas|Triángulo|Xilófono|Armónica|Violonchelo|Contrabajo|Clarinete|Trombón|Tuba|Gaita|Ukelele|Banjo|Bongós|Platillos|Órgano|Güiro|Silbato|Campana|Teclado|Bajo eléctrico|Guitarra eléctrica|Gong|Cajón flamenco|Mesa de DJ|Micrófono|Oboe|Bombo|Zambomba',
+  'Emociones': 'Alegría|Tristeza|Miedo|Enfado|Sorpresa|Asco|Vergüenza|Celos|Envidia|Amor|Aburrimiento|Nervios|Cansancio|Orgullo|Timidez|Curiosidad|Confusión|Alivio|Culpa|Esperanza|Estrés|Pánico|Nostalgia|Impaciencia|Entusiasmo|Decepción|Desconfianza|Ternura|Hambre|Sueño|Frío|Calor|Dolor de cabeza|Risa tonta|Desesperación|Soledad|Calma|Sospecha|Admiración|Pereza',
+  'Navidad': 'Papá Noel|Reyes Magos|Árbol de Navidad|Reno|Muñeco de nieve|Turrón|Villancico|Belén|Estrella|Regalo|Calcetín|Chimenea|Las doce uvas|Brindis|Cena familiar|Polvorón|Roscón de Reyes|Lotería|Duende|Campanas|Guirnalda|Luces de Navidad|Bola de nieve|Carta a los Reyes|Pavo relleno|Fuegos artificiales|Pastorcillo|Trineo de Papá Noel|Copo de nieve|Bufanda|Gorro de lana|Bastón de caramelo|Envolver regalos|Amigo invisible|Jersey navideño|Ángel|Cotillón|Cabalgata|Confeti|Cuenta atrás'
+};
+const COLORS = ['#1f4fd1', '#b8400a', '#6d28d9', '#0e7490', '#be185d', '#7c4a12', '#1e2a5a', '#5b6b12'];
+const TIMES = [30, 45, 60, 90, 120];
+const DOUBLE_MS = 300; // margen entre los dos toques; subir si a alguien le cuesta el doble toque
+
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const KEY = 'charadas';
+let S = { teams: ['Equipo 1', 'Equipo 2'].map(name => ({ name, score: 0 })), cats: Object.keys(WORDS).slice(0, 4), secs: 60, turn: 0, deck: [], on: false };
+try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+let audio;
+const beep = (freq, dur = .15) => { try {
+  audio ??= new AudioContext(); audio.resume();
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.frequency.value = freq; g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(audio.destination); o.start(); o.stop(t + dur);
+} catch {} };
+
+const show = (id, team = 0) => {
+  for (const m of document.querySelectorAll('main')) m.hidden = m.id !== id;
+  $(id).style.setProperty('--c', COLORS[team]);
+  scrollTo(0, 0);
+};
+const scoreboard = (list, teams) => list.replaceChildren(...teams.map(t => el('li', {}, el('span', { textContent: t.name }), el('b', { textContent: t.score }))));
+
+// Configuración
+const drawTeams = () => {
+  $('teams').replaceChildren(...S.teams.map((t, i) => {
+    const row = el('div', { className: 'team' }, el('i'),
+      el('input', { value: t.name, maxLength: 24, ariaLabel: `Nombre del equipo ${i + 1}`, oninput: e => { t.name = e.target.value; save(); } }),
+      el('button', { type: 'button', textContent: '×', ariaLabel: `Quitar ${t.name}`, hidden: S.teams.length < 3, onclick: () => { S.teams.splice(i, 1); drawTeams(); } }));
+    row.style.setProperty('--c', COLORS[i]);
+    return row;
+  }));
+  $('add').hidden = S.teams.length >= COLORS.length;
+  save();
+};
+$('add').onclick = () => { S.teams.push({ name: `Equipo ${S.teams.length + 1}`, score: 0 }); drawTeams(); };
+const option = (type, name, text, checked, onchange) => el('label', {}, el('input', { type, name, checked, onchange }), el('span', { textContent: text }));
+$('cats').append(...Object.keys(WORDS).map(c => option('checkbox', 'cat', c, S.cats.includes(c), e => {
+  S.cats = e.target.checked ? [...S.cats, c] : S.cats.filter(x => x !== c);
+  $('err').hidden = S.cats.length > 0; save();
+})));
+$('times').append(...TIMES.map(s => option('radio', 'secs', `${s} s`, S.secs === s, () => { S.secs = s; save(); })));
+document.querySelector('form').onsubmit = e => {
+  e.preventDefault();
+  if (!S.cats.length) return void ($('err').hidden = false);
+  S.teams.forEach((t, i) => t.name = t.name.trim() || `Equipo ${i + 1}`);
+  newGame();
+};
+const newGame = () => { S.teams.forEach(t => t.score = 0); S.turn = 0; S.deck = []; S.on = true; ready(); };
+
+// Turno
+const current = () => S.turn % S.teams.length;
+const ready = () => {
+  save();
+  $('round').textContent = `Ronda ${Math.floor(S.turn / S.teams.length) + 1}, ${S.secs} segundos. Le toca a`;
+  $('who').textContent = S.teams[current()].name;
+  scoreboard($('score'), S.teams);
+  show('ready', current());
+};
+
+let log, card, end, ticker, pending, locked, lastSec;
+const nextWord = () => {
+  if (!S.deck.length) {
+    S.deck = S.cats.flatMap(c => WORDS[c].split('|').map(w => [w, c]));
+    for (let i = S.deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [S.deck[i], S.deck[j]] = [S.deck[j], S.deck[i]]; }
+  }
+  card = S.deck.pop();
+  $('word').textContent = card[0];
+  $('cat').textContent = card[1];
+  $('hits').textContent = `${log.filter(w => w.ok).length} bien`;
+  fit();
+};
+const fit = () => {
+  const w = $('word'), b = $('box');
+  let s = 240;
+  do w.style.fontSize = (s -= 4) + 'px'; while (s > 24 && (w.scrollWidth > b.clientWidth || w.offsetHeight > b.clientHeight));
+};
+addEventListener('resize', () => { if (ticker) fit(); });
+document.fonts?.ready.then(() => { if (ticker) fit(); });
+
+$('start').onclick = () => {
+  log = []; pending = 0; lastSec = 0;
+  locked = Date.now() + 500; // ignora un toque de más sobre «Empezar»
+  end = Date.now() + S.secs * 1000;
+  navigator.wakeLock?.request('screen').catch(() => {});
+  beep(660);
+  show('play', current());
+  ticker = setInterval(tick, 100);
+  tick(); nextWord();
+};
+const tick = () => {
+  const left = Math.max(0, end - Date.now()), sec = Math.ceil(left / 1000);
+  $('time').textContent = sec;
+  $('level').style.transform = `scaleY(${left / S.secs / 1000})`;
+  if (sec !== lastSec && sec && sec <= 5) beep(440, .08);
+  lastSec = sec;
+  if (!left) finishTurn();
+};
+const answer = ok => {
+  locked = Date.now() + 300; // un doble toque lento no debe contar dos veces
+  log.push({ word: card[0], ok });
+  beep(ok ? 880 : 220, .2);
+  navigator.vibrate?.(ok ? [40, 40, 40] : 150);
+  const f = $('flash');
+  f.className = 'big'; void f.offsetWidth;
+  f.textContent = ok ? '✓' : '✗'; f.className = ok ? 'big ok' : 'big no';
+  nextWord();
+};
+$('play').onpointerdown = e => {
+  if (!e.isPrimary || Date.now() < locked) return;
+  if (pending) { clearTimeout(pending); pending = 0; answer(true); }
+  else pending = setTimeout(() => { pending = 0; answer(false); }, DOUBLE_MS);
+};
+$('play').oncontextmenu = e => e.preventDefault();
+addEventListener('keydown', e => {
+  if (!ticker || e.repeat || Date.now() < locked) return;
+  if (e.key === 'ArrowRight') answer(true);
+  if (e.key === 'ArrowLeft') answer(false);
+});
+
+const finishTurn = () => {
+  clearInterval(ticker); clearTimeout(pending); ticker = 0;
+  beep(330, .9); navigator.vibrate?.(600);
+  log.push({ word: card[0], ok: false }); // la última, por si la adivinaron justo al sonar
+  const i = current(), team = S.teams[i];
+  team.score += log.filter(w => w.ok).length;
+  S.turn++; save();
+  $('rwho').textContent = team.name;
+  const sum = () => { const n = log.filter(w => w.ok).length; $('rsum').textContent = n === 1 ? '1 acierto' : `${n} aciertos`; };
+  $('words').replaceChildren(...log.map(w => {
+    const mark = el('span'), b = el('button', { onclick: () => { w.ok = !w.ok; team.score += w.ok ? 1 : -1; paint(); sum(); save(); } }, mark, w.word);
+    const paint = () => { mark.textContent = w.ok ? '✓' : '✗'; b.ariaPressed = w.ok; };
+    paint();
+    return el('li', {}, b);
+  }));
+  sum();
+  $('next').textContent = `Turno de ${S.teams[current()].name}`;
+  show('result', i);
+  $('result').inert = true; setTimeout(() => $('result').inert = false, 800); // evita que un toque tardío pulse algo aquí
+};
+$('next').onclick = ready;
+
+// Final
+$('finish').onclick = () => {
+  const rank = [...S.teams].sort((a, b) => b.score - a.score), top = rank.filter(t => t.score === rank[0].score);
+  $('win').textContent = top.length > 1 ? `Empate: ${top.map(t => t.name).join(' y ')}` : `Gana ${top[0].name}`;
+  scoreboard($('final'), rank);
+  show('end', S.teams.indexOf(top[0]));
+};
+$('again').onclick = newGame;
+$('back').onclick = ready;
+$('edit').onclick = () => { S.on = false; drawTeams(); show('setup'); };
+
+drawTeams();
+S.on ? ready() : show('setup');
+}
+</script>
+</body>
+</html>
